@@ -49711,7 +49711,7 @@ $2$whereIn(a,b){return this.K(this,A.L("call","$2$whereIn",0,[a,b],["whereIn"],0
 $2$isGreaterThanOrEqualTo(a,b){return this.K(this,A.L("call","$2$isGreaterThanOrEqualTo",0,[a,b],["isGreaterThanOrEqualTo"],0))},
 $2$isLessThan(a,b){return this.K(this,A.L("call","$2$isLessThan",0,[a,b],["isLessThan"],0))},
 $1$source(a){return this.K(this,A.L("call","$1$source",0,[a],["source"],0))},
-$2$isNotEqualTo(a,b){return this.K(this,A.L("call","$2$isNotEqualTo",0,[a,b],["isNotEqualTo"],0))},
+$2$isNull(a,b){return this.K(this,A.L("call","$2$isNull",0,[a,b],["isNull"],0))},
 $1$app(a){return this.K(this,A.L("call","$1$app",0,[a],["app"],0))},
 $2$currentUser$languageCode(a,b){return this.K(this,A.L("call","$2$currentUser$languageCode",0,[a,b],["currentUser","languageCode"],0))},
 $2$name$options(a,b){return this.K(this,A.L("call","$2$name$options",0,[a,b],["name","options"],0))},
@@ -51462,6 +51462,7 @@ if(c!=null)l.$3(b,"==",c)
 if(e!=null)l.$3(b,"<",e)
 if(d!=null)l.$3(b,">=",d)
 if(g!=null)l.$3(b,"in",g)
+if(f!=null)l.$3(b,"!=",null)
 for(s=m.length,r=0;r<m.length;m.length===s||(0,A.y)(m),++r){q=m[r]
 p=J.aw(q)
 o=p.h(q,0)
@@ -92930,7 +92931,7 @@ q=o.length!==0&&r.b.length!==0?o+" ("+r.b+")":r.gh5()}o=t.s
 s=A.b([],o)
 p=m.f
 if(p!=null)s.push("El "+A.NW(p,n))
-s.push("da "+A.qP(m.b))
+s.push("acceso de "+A.qP(m.b))
 return A.b(["Usado por "+q,B.b.b1(s," \xb7 ")],o)
 case 2:o=A.b([],t.s)
 s=m.c
@@ -92943,7 +92944,7 @@ case 0:o=t.s
 s=A.b([],o)
 p=m.c
 if(p.length!==0)s.push("Lote: "+p)
-o=A.b(["Da "+A.qP(m.b)],o)
+o=A.b(["Acceso de "+A.qP(m.b)],o)
 m=m.d
 if(m!=null)o.push("creado el "+A.NW(m,n))
 s.push(B.b.b1(o," \xb7 "))
@@ -93302,7 +93303,7 @@ var $async$$0=A.n(function(a,b){if(a===1)return A.p(b,r)
 for(;;)switch(s){case 0:n=p.a
 m=n.b
 s=3
-return A.m(A.h7(A.b([n.nh(m.cR("codes")),n.nh(m.cR("codes").a6Z(0,"usedBy",null)),n.nh(m.cR("codes").a6Z(0,"voidedAt",null))],t.J4),t.S),$async$$0)
+return A.m(A.h7(A.b([n.nh(m.cR("codes")),n.nh(m.cR("codes").a6Z(0,"usedBy",!1)),n.nh(m.cR("codes").a6Z(0,"voidedAt",!1))],t.J4),t.S),$async$$0)
 case 3:l=b
 m=J.aw(l)
 o=m.h(l,0)-m.h(l,1)-m.h(l,2)
