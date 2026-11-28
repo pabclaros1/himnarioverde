@@ -25255,7 +25255,7 @@ a6=c
 a7=!1
 s=10
 return A.e(A.afq(n),$async$rQ)
-case 10:a=new a3.D4(a4,a5,a6,a7,a9,!1,new A.ajK("1.3.18",A.bsC()),$.aB())
+case 10:a=new a3.D4(a4,a5,a6,a7,a9,!1,new A.ajK("1.3.19",A.bsC()),$.aB())
 a.x=A.bhb(A.bha(e.TD("account.record.v1")))
 i=a
 e=j.a
@@ -99423,7 +99423,7 @@ s=A.i4(o,A.e9(A.b([B.O8,B.afm,A.fp(A.e_(A.b([r,B.Ll,A.aG("Kusiywan Diosman Takin
 l=n.k3
 r=A.aG("Himnos en quechua del sur de Bolivia y en espa\xf1ol, para leer en la iglesia sin conexi\xf3n a internet.",o,o,o,o,A.bE(o,o,l,o,o,o,o,o,o,o,o,16,o,o,o,o,1.4,!0,o,o,o,o,o,o,o,o),o,o)
 p=n.rx
-return A.hS(m,A.q6(A.b([s,B.aaZ,B.ab1,B.dT,B.ab_,new A.b1(B.Ti,r,o),B.bY,B.arg,B.og,new A.Bu(B.UV,"YouTube","@himnarioverde","https://www.youtube.com/@himnarioverde",o),new A.Bu(B.UL,"Facebook","facebook.com/HimnarioVerde","https://www.facebook.com/HimnarioVerde",o),new A.Bu(B.UU,"Pol\xedtica de privacidad","Qu\xe9 datos usa la app y c\xf3mo borrarlos","https://himnarioverde.pages.dev/privacidad/",o),new A.b1(B.Tj,A.aG("Versi\xf3n 1.3.18",o,o,o,o,A.bE(o,o,p==null?l:p,o,o,o,o,o,o,o,o,o,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),o,o),o)],q),o),o)}}
+return A.hS(m,A.q6(A.b([s,B.aaZ,B.ab1,B.dT,B.ab_,new A.b1(B.Ti,r,o),B.bY,B.arg,B.og,new A.Bu(B.UV,"YouTube","@himnarioverde","https://www.youtube.com/@himnarioverde",o),new A.Bu(B.UL,"Facebook","facebook.com/HimnarioVerde","https://www.facebook.com/HimnarioVerde",o),new A.Bu(B.UU,"Pol\xedtica de privacidad","Qu\xe9 datos usa la app y c\xf3mo borrarlos","https://himnarioverde.pages.dev/privacidad/",o),new A.b1(B.Tj,A.aG("Versi\xf3n 1.3.19",o,o,o,o,A.bE(o,o,p==null?l:p,o,o,o,o,o,o,o,o,o,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),o,o),o)],q),o),o)}}
 A.abo.prototype={
 L(a){var s=null,r=A.M(a).ax,q=r.k3,p=A.bE(s,s,q,s,s,s,s,s,s,s,s,15,s,s,s,s,1.4,!0,s,s,s,s,s,s,s,s),o=t.p,n=A.e9(A.b([A.df(B.uz,r.a===B.T?r.b:B.ea,s,s),B.lG,B.alm],o),B.a0,B.H,B.Y,0),m=A.aG("Himnario \xabKusiywan Diosman Takinachej\xbb. Cochabamba, Bolivia.",s,s,s,s,p,s,s),l=A.aG("Dep\xf3sito Legal: 2-1-831-16",s,s,s,s,p,s,s),k=A.aG("ISBN: 978-99974-58-69-8",s,s,s,s,p,s,s),j=A.aG("Tenemos los derechos exclusivos de su uso en plataformas digitales.",s,s,s,s,p,s,s),i=r.rx
 return A.ajq(new A.b1(B.T6,A.e_(A.b([n,B.fP,m,B.bY,l,k,B.bY,j,B.bY,A.aG("Prohibida su reproducci\xf3n total o parcial sin autorizaci\xf3n.",s,s,s,s,p.cN(i==null?q:i),s,s)],o),B.aV,s,B.H,B.Y),s),s,s,B.anJ,B.ny,s)}}
