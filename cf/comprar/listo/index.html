@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#146B3A">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Tu código · Himnario Verde</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/comprar/estilo.css">
+</head>
+<body>
+  <header><a href="/"><img src="/icons/Icon-192.png" alt="">Himnario Verde</a></header>
+  <main>
+    <div id="esperando" class="centro">
+      <h1>Un momento…</h1>
+      <p class="sub" id="mensaje">Estamos confirmando tu pago.</p>
+    </div>
+
+    <div id="fallo" class="centro oculto">
+      <h1>No pudimos mostrar tu código</h1>
+      <p class="sub" id="fallo-texto">Si ya pagaste, escríbenos y te ayudamos.</p>
+      <p><a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a></p>
+      <p><a href="/comprar/">Volver a la página de compra</a></p>
+    </div>
+
+    <div id="hecho" class="oculto">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h1>¡Gracias! Tu pago se recibió.</h1>
+      <p class="sub" id="titulo-codigos">Este es tu código para 1 año:</p>
+      <div class="caja" id="caja"></div>
+      <button class="boton borde oculto" id="copiar-todos" style="width:100%;border-radius:12px">Copiar todos</button>
+      <p class="sub" id="guardar">Guarda esta página o toma una captura.</p>
+
+      <div class="pasos">
+        <h2>Cómo activarlo</h2>
+        <ol>
+          <li>Abre la app Himnario Verde.</li>
+          <li>Inicia sesión (o crea tu cuenta).</li>
+          <li>Ve a Mi cuenta → Activar código.</li>
+          <li>Escribe el código y toca Activar.</li>
+        </ol>
+        <p class="nota" style="margin:10px 0 0">Si ya tienes un año, se suma otro. Cada código es para una persona.</p>
+      </div>
+
+      <p class="centro nota" style="margin-top:22px">¿Algún problema con tu código?</p>
+      <p class="centro"><a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a></p>
+    </div>
+  </main>
+  <footer>Producciones Diosmanta Yachaykuna · <a href="mailto:dyachaykuna@gmail.com">dyachaykuna@gmail.com</a></footer>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var q = new URLSearchParams(location.search);
+    var pago = q.get('pago');
+    var id = q.get('id') || q.get('token') || '';
+    var intentos = 0;
+
+    // Con PayPal la dirección trae token=…; la dejamos como id=… para que,
+    // si la persona guarda la página, vuelva a ver sus códigos.
+    if (pago === 'paypal' && q.get('token') && !q.get('id')) {
+      history.replaceState(null, '', '?pago=paypal&id=' + encodeURIComponent(id));
+    }
+
+    function mostrar(id_) { ['esperando', 'fallo', 'hecho'].forEach(function (x) { $(x).classList.toggle('oculto', x !== id_); }); }
+    function copiar(texto, boton) {
+      var listo = function () { var a = boton.textContent; boton.textContent = 'Copiado'; setTimeout(function () { boton.textContent = a; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(texto).then(listo, function () {});
+    }
+    function pintar(d) {
+      var caja = $('caja');
+      var uno = d.codigos.length === 1;
+      caja.className = 'caja' + (uno ? ' uno' : '');
+      $('titulo-codigos').textContent = uno ? 'Este es tu código para 1 año:' : 'Tus ' + d.codigos.length + ' códigos, uno por persona:';
+      d.codigos.forEach(function (c) {
+        var fila = document.createElement('div'); fila.className = 'codigo';
+        var code = document.createElement('code'); code.textContent = c;
+        var b = document.createElement('button'); b.className = 'copiar'; b.textContent = 'Copiar';
+        b.addEventListener('click', function () { copiar(c, b); });
+        fila.appendChild(code); fila.appendChild(b); caja.appendChild(fila);
+      });
+      if (!uno) {
+        $('copiar-todos').classList.remove('oculto');
+        $('copiar-todos').addEventListener('click', function () { copiar(d.codigos.join('\n'), this); });
+      }
+      $('guardar').textContent = (d.correo ? (uno ? 'También te lo mandamos a tu correo. ' : 'También te los mandamos a tu correo. ') : '') + 'Guarda esta página o toma una captura.';
+      mostrar('hecho');
+    }
+    function fallar(texto) { if (texto) $('fallo-texto').textContent = texto + ' Si ya pagaste, escríbenos y te ayudamos.'; mostrar('fallo'); }
+
+    function pedir() {
+      intentos++;
+      fetch('/api/pagos/codigos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pago: pago, id: id }) })
+        .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+        .then(function (x) {
+          if (x.d && x.d.listo) return pintar(x.d);
+          if (x.s === 202 && intentos < 40) { $('mensaje').textContent = x.d.mensaje || $('mensaje').textContent; return setTimeout(pedir, 3000); }
+          if (x.s >= 500 && intentos < 4) return setTimeout(pedir, 2000);
+          fallar(x.d && x.d.error);
+        })
+        .catch(function () { if (intentos < 4) setTimeout(pedir, 2000); else fallar(); });
+    }
+    if ((pago === 'stripe' || pago === 'paypal') && id) pedir(); else fallar();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#146B3A">
+  <title>Comprar un año · Himnario Verde</title>
+  <meta name="description" content="Todos los himnos del Himnario Verde por un año: letras en quechua y español y el audio de los himnos.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/comprar/estilo.css">
+</head>
+<body>
+  <header><a href="/"><img src="/icons/Icon-192.png" alt="">Himnario Verde</a></header>
+  <div id="aviso-prueba" class="prueba oculto"><b>Modo de prueba.</b> Aquí no se cobra nada. Usa la tarjeta de prueba 4242 4242 4242 4242.</div>
+  <main>
+    <div id="aviso-bolivia" class="bolivia destacado oculto">
+      <span><b>¿Estás en Bolivia?</b> Compra tu código con QR: 40 Bs el año.</span>
+      <a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a>
+    </div>
+
+    <h1>Todos los himnos<br>por un año</h1>
+    <p class="sub">Letras en quechua y español y el audio de los himnos, en la app Himnario Verde.</p>
+
+    <label class="plan elegido" id="plan-mi">
+      <div class="fila">
+        <input type="radio" name="plan" value="mi" checked>
+        <div>
+          <div class="nombre">Para mí</div>
+          <div class="detalle">1 código · 1 año</div>
+          <div class="detalle">Lo activas en tu cuenta de la app.</div>
+        </div>
+        <div class="precio-col">
+          <div class="precio" data-precio="1">US$ 9,99</div>
+          <div class="al-mes" id="al-mes">Sale a US$ 0,83 al mes</div>
+        </div>
+      </div>
+    </label>
+
+    <label class="plan" id="plan-regalo">
+      <div class="fila">
+        <input type="radio" name="plan" value="regalo">
+        <div>
+          <div class="nombre">Para regalar o para la iglesia</div>
+          <div class="detalle">Varios códigos, uno por persona</div>
+        </div>
+      </div>
+      <div class="cantidad">
+        <button type="button" id="menos" aria-label="Uno menos">−</button>
+        <output id="cantidad">2</output>
+        <button type="button" id="mas" aria-label="Uno más">+</button>
+        <span class="subtotal" id="subtotal">US$ 19,98</span>
+      </div>
+    </label>
+
+    <div class="total"><b>Total</b><span id="total">US$ 9,99</span></div>
+    <p class="nota">Precio en dólares. Tu banco lo cambia a tu moneda.</p>
+
+    <button class="boton tarjeta" id="pagar-tarjeta">Pagar con tarjeta</button>
+    <p class="chico">Visa · Mastercard · Google Pay · Apple Pay</p>
+    <button class="boton paypal" id="pagar-paypal">Pagar con PayPal</button>
+    <p class="chico">Pago seguro. No guardamos los datos de tu tarjeta.</p>
+    <p class="error" id="error" role="alert"></p>
+
+    <hr>
+    <div class="bolivia" id="linea-bolivia">
+      <b>¿En Bolivia? Con QR, 40 Bs el año.</b>
+      <a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a>
+    </div>
+    <hr>
+    <p class="condiciones">Es un producto digital. Cada código da 1 año de acceso a todos los himnos en la app Himnario Verde, desde el día en que se activa. Si ya tienes un año, el código suma otro. Si tienes un problema con tu código, escríbenos y lo resolvemos.</p>
+  </main>
+  <footer>
+    Producciones Diosmanta Yachaykuna ·
+    <a href="mailto:dyachaykuna@gmail.com">dyachaykuna@gmail.com</a> ·
+    <a href="/privacidad/">Privacidad</a>
+  </footer>
+  <script>
+  (function () {
+    var precio = 999, maximo = 50, cantidad = 2, ocupado = false;
+    var $ = function (id) { return document.getElementById(id); };
+    function dinero(c) { return 'US$ ' + (c / 100).toFixed(2).replace('.', ','); }
+    function plan() { return document.querySelector('input[name=plan]:checked').value; }
+    function cuantos() { return plan() === 'mi' ? 1 : cantidad; }
+    function pintar() {
+      $('plan-mi').classList.toggle('elegido', plan() === 'mi');
+      $('plan-regalo').classList.toggle('elegido', plan() === 'regalo');
+      $('cantidad').textContent = cantidad;
+      document.querySelector('[data-precio]').textContent = dinero(precio);
+      $('al-mes').textContent = 'Sale a ' + dinero(Math.round(precio / 12)) + ' al mes';
+      $('subtotal').textContent = dinero(precio * cantidad);
+      $('total').textContent = dinero(precio * cuantos());
+      $('menos').disabled = cantidad <= 2;
+      $('mas').disabled = cantidad >= maximo;
+    }
+    function elegirRegalo() { document.querySelector('input[value=regalo]').checked = true; }
+    document.querySelectorAll('input[name=plan]').forEach(function (r) { r.addEventListener('change', pintar); });
+    $('menos').addEventListener('click', function (e) { e.preventDefault(); elegirRegalo(); cantidad = Math.max(2, cantidad - 1); pintar(); });
+    $('mas').addEventListener('click', function (e) { e.preventDefault(); elegirRegalo(); cantidad = Math.min(maximo, cantidad + 1); pintar(); });
+
+    function pagar(con, boton) {
+      if (ocupado) return;
+      ocupado = true;
+      $('error').textContent = '';
+      var antes = boton.textContent;
+      boton.textContent = 'Abriendo…';
+      $('pagar-tarjeta').disabled = $('pagar-paypal').disabled = true;
+      fetch('/api/pagos/' + con, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cantidad: cuantos() })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.url) { location.href = d.url; return; }
+        throw new Error(d && d.error);
+      }).catch(function (e) {
+        $('error').textContent = (e && e.message) || 'No se pudo abrir el pago. Intenta de nuevo.';
+        boton.textContent = antes;
+        $('pagar-tarjeta').disabled = $('pagar-paypal').disabled = false;
+        ocupado = false;
+      });
+    }
+    $('pagar-tarjeta').addEventListener('click', function () { pagar('stripe', this); });
+    $('pagar-paypal').addEventListener('click', function () { pagar('paypal', this); });
+    // Si la persona vuelve con el botón Atrás, los botones deben funcionar.
+    window.addEventListener('pageshow', function () {
+      ocupado = false;
+      $('pagar-tarjeta').disabled = $('pagar-paypal').disabled = false;
+      $('pagar-tarjeta').textContent = 'Pagar con tarjeta';
+      $('pagar-paypal').textContent = 'Pagar con PayPal';
+    });
+
+    fetch('/api/pagos/precio', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.centavos) precio = d.centavos;
+      if (d.maximo) maximo = d.maximo;
+      if (d.prueba) $('aviso-prueba').classList.remove('oculto');
+      if (d.bolivia) {
+        $('aviso-bolivia').classList.remove('oculto');
+        $('linea-bolivia').classList.add('oculto');
+      }
+      pintar();
+    }).catch(function () {});
+    pintar();
+  })();
+  </script>
+</body>
+</html>

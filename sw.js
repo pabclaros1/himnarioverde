@@ -61,7 +61,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
     return;
   }
-  if (url.pathname.startsWith(base.pathname + 'admin/')) {
+  // La página de compra (comprar/) y sus pedidos (api/) van siempre por internet.
+  if (['admin/', 'comprar/', 'api/'].some((p) => url.pathname.startsWith(base.pathname + p))) {
     return;
   }
   event.respondWith(
