@@ -6,8 +6,13 @@
 
 import { ErrorPago, NOMBRE_PRODUCTO, VENDEDOR, cantidadValida, dolares, precioCentavos } from './comun.js';
 
+// Acepta "live" aunque venga con mayúsculas, comillas o espacios.
+export function paypalEnVivo(env) {
+  return String(env.PAYPAL_MODO || '').replace(/["'\s]/g, '').toLowerCase() === 'live';
+}
+
 export function apiPaypal(env) {
-  return env.PAYPAL_MODO === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+  return paypalEnVivo(env) ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
 }
 
 async function token(env, fetcher) {
