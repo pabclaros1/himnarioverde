@@ -9,6 +9,7 @@ export const onRequest = manejar(async ({ request, env }) =>
     maximo: CANTIDAD_MAXIMA,
     bolivia: request.cf?.country === 'BO',
     // Con claves de prueba la página muestra un aviso de "modo de prueba".
-    prueba: !String(env.STRIPE_SECRET_KEY || '').startsWith('sk_live_') || env.PAYPAL_MODO !== 'live',
+    // La clave real de Stripe puede ser normal (sk_live_) o restringida (rk_live_).
+    prueba: !/^(sk|rk)_live_/.test(String(env.STRIPE_SECRET_KEY || '')) || env.PAYPAL_MODO !== 'live',
   }),
 );
