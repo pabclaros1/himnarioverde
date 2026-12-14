@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.diosmantayachaykuna.himnarioverde",
+      "sha256_cert_fingerprints": [
+        "D2:16:5E:95:A1:9E:D7:54:92:32:66:B9:FA:56:45:C4:27:35:8E:33:8F:73:CC:A4:7F:A3:73:CD:A2:65:B4:B9"
+      ]
+    }
+  }
+]

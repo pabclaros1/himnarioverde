@@ -1,5 +1,5 @@
 // Guarda la aplicación en el teléfono para volver a abrirla sin internet.
-const CACHE = 'himnario-verde-v34';
+const CACHE = 'himnario-verde-v36';
 
 const PRECACHE = [
   './',
@@ -66,7 +66,10 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(request);
+      // La página con un himno (?himno=12) es la misma página de siempre.
+      const cached = await cache.match(request, {
+        ignoreSearch: request.mode === 'navigate',
+      });
       if (cached) {
         return cached;
       }
