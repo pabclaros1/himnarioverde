@@ -1,5 +1,5 @@
 // Guarda la aplicación en el teléfono para volver a abrirla sin internet.
-const CACHE = 'himnario-verde-v37';
+const CACHE = 'himnario-verde-v38';
 
 const PRECACHE = [
   './',
@@ -29,11 +29,27 @@ const PRECACHE = [
   './assets/assets/config/himnos_ocultos.txt',
 ];
 
+// El navegador y Cloudflare guardan el programa hasta 4 horas. Se pide con el
+// número de esta copia para que nunca se guarde uno de la versión anterior.
+async function traer(cache, archivo) {
+  const respuesta = await fetch(`${archivo}?copia=${CACHE}`, { cache: 'reload' });
+  if (!respuesta.ok) {
+    throw new Error(`${archivo}: ${respuesta.status}`);
+  }
+  // Cloudflare manda index.html a «/»; se guarda como una respuesta directa.
+  await cache.put(
+    archivo,
+    respuesta.redirected
+      ? new Response(await respuesta.blob(), { headers: respuesta.headers })
+      : respuesta,
+  );
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => Promise.all(PRECACHE.map((archivo) => traer(cache, archivo))))
       .then(() => self.skipWaiting()),
   );
 });
