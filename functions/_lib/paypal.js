@@ -4,6 +4,7 @@
 // Secretos en Cloudflare: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET y
 // PAYPAL_MODO ("live" para cobrar de verdad; cualquier otro valor = pruebas).
 
+import { paraQuien } from './cuenta.js';
 import { ErrorPago, NOMBRE_PRODUCTO, VENDEDOR, cantidadValida, dolares, precioCentavos } from './comun.js';
 
 // Acepta "live" aunque venga con mayúsculas, comillas o espacios.
@@ -29,13 +30,14 @@ async function token(env, fetcher) {
   return (await r.json()).access_token;
 }
 
-export function cuerpoOrden(env, cantidad, sitio) {
+export function cuerpoOrden(env, cantidad, sitio, para = '', uid = '') {
   const precio = precioCentavos(env);
   return {
     intent: 'CAPTURE',
     purchase_units: [
       {
-        custom_id: `hv1:${cantidad}`,
+        // hv1:cantidad (códigos) o hv2:1:mi:uid (para la persona que compra).
+        custom_id: para === 'mi' ? `hv2:${cantidad}:mi:${uid}` : `hv1:${cantidad}`,
         description: NOMBRE_PRODUCTO,
         amount: {
           currency_code: 'USD',
@@ -66,7 +68,7 @@ export function cuerpoOrden(env, cantidad, sitio) {
   };
 }
 
-export async function crearOrden(env, { cantidad, sitio }, fetcher = fetch) {
+export async function crearOrden(env, { cantidad, sitio, para = '', uid = '' }, fetcher = fetch) {
   const r = await fetcher(`${apiPaypal(env)}/v2/checkout/orders`, {
     method: 'POST',
     headers: {
@@ -74,7 +76,7 @@ export async function crearOrden(env, { cantidad, sitio }, fetcher = fetch) {
       'content-type': 'application/json',
       prefer: 'return=minimal',
     },
-    body: JSON.stringify(cuerpoOrden(env, cantidad, sitio)),
+    body: JSON.stringify(cuerpoOrden(env, cantidad, sitio, para, uid)),
   });
   if (!r.ok) throw new Error(`PayPal crear ${r.status}: ${await r.text()}`);
   const o = await r.json();
@@ -110,8 +112,8 @@ export async function cobrarOrden(env, id, fetcher = fetch) {
 export function pagoDeOrden(env, o) {
   if (o?.status !== 'COMPLETED') return null;
   const u = o.purchase_units?.[0];
-  const m = /^hv1:(\d+)$/.exec(u?.custom_id || '');
-  const cantidad = cantidadValida(m?.[1]);
+  const m = /^hv(?:1:(\d+)|2:(\d+):(mi):([A-Za-z0-9]*))$/.exec(u?.custom_id || '');
+  const cantidad = cantidadValida(m?.[1] ?? m?.[2]);
   if (!cantidad) return null; // no es una orden del himnario
   const cobro = u?.payments?.captures?.find((c) => c.status === 'COMPLETED');
   if (!cobro) return null;
@@ -125,6 +127,7 @@ export function pagoDeOrden(env, o) {
     proveedorNombre: 'PayPal',
     orden: o.id,
     cantidad,
+    ...paraQuien(m[3], m[4], cantidad),
     centavos,
     moneda: cobro.amount?.currency_code || 'USD',
     correo: o.payer?.email_address || o.payment_source?.paypal?.email_address || '',

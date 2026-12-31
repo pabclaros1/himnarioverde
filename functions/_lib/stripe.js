@@ -2,6 +2,7 @@
 // Secretos en Cloudflare: STRIPE_SECRET_KEY (sk_test_… o sk_live_…) y
 // STRIPE_WEBHOOK_SECRET (whsec_…).
 
+import { paraQuien } from './cuenta.js';
 import { ErrorPago, NOMBRE_PRODUCTO, cantidadValida, precioCentavos } from './comun.js';
 
 const API = 'https://api.stripe.com/v1';
@@ -11,7 +12,7 @@ function llave(env) {
   return env.STRIPE_SECRET_KEY;
 }
 
-export async function crearSesion(env, { cantidad, sitio }, fetcher = fetch) {
+export async function crearSesion(env, { cantidad, sitio, para = '', uid = '' }, fetcher = fetch) {
   const precio = precioCentavos(env);
   const p = new URLSearchParams({
     mode: 'payment',
@@ -21,13 +22,19 @@ export async function crearSesion(env, { cantidad, sitio }, fetcher = fetch) {
     'line_items[0][price_data][unit_amount]': String(precio),
     'line_items[0][price_data][product_data][name]': NOMBRE_PRODUCTO,
     'line_items[0][price_data][product_data][description]':
-      'Un código por persona. Se activa en la app: Mi cuenta → Activar código.',
+      uid
+        ? 'Se activa solo en tu cuenta al terminar el pago.'
+        : 'Un código por persona. Se activa en la app: Mi cuenta → Activar código.',
     'metadata[cantidad]': String(cantidad),
     'metadata[producto]': 'himnario-verde-1-anio',
     'payment_intent_data[metadata][cantidad]': String(cantidad),
     success_url: `${sitio}/comprar/listo/?pago=stripe&id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${sitio}/comprar/`,
   });
+  if (para === 'mi') p.set('metadata[para]', 'mi');
+  // El aviso de Stripe trae esta cuenta: el año se activa aunque la persona
+  // cierre la página justo después de pagar.
+  if (uid) p.set('metadata[uid]', uid);
   const r = await fetcher(`${API}/checkout/sessions`, {
     method: 'POST',
     headers: {
@@ -68,6 +75,7 @@ export function pagoDeSesion(env, s) {
     proveedorNombre: 'Stripe',
     orden: s.id,
     cantidad,
+    ...paraQuien(s.metadata?.para, s.metadata?.uid, cantidad),
     centavos: s.amount_total ?? centavos,
     moneda: (s.currency || 'usd').toUpperCase(),
     correo: s.customer_details?.email || s.customer_email || '',

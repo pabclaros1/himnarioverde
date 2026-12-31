@@ -14,8 +14,8 @@
   <div id="aviso-prueba" class="prueba oculto"><b>Modo de prueba.</b> Aquí no se cobra nada. Usa la tarjeta de prueba 4242 4242 4242 4242.</div>
   <main>
     <div id="aviso-bolivia" class="bolivia destacado oculto">
-      <span><b>¿Estás en Bolivia?</b> Compra tu código con QR: 40 Bs el año.</span>
-      <a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a>
+      <span><b>¿Estás en Bolivia?</b> Compra tu año con QR: 40 Bs.</span>
+      <a class="borde" href="https://wa.me/18046212595?text=Hola%2C%20quiero%201%20a%C3%B1o%20del%20Himnario%20Verde.%20Estoy%20en%20Bolivia." target="_blank" rel="noopener">Escríbenos</a>
     </div>
 
     <h1>Todos los himnos<br>por un año</h1>
@@ -26,29 +26,31 @@
         <input type="radio" name="plan" value="mi" checked>
         <div>
           <div class="nombre">Para mí</div>
-          <div class="detalle">1 código · 1 año</div>
-          <div class="detalle">Lo activas en tu cuenta de la app.</div>
+          <div class="detalle">1 año</div>
         </div>
         <div class="precio-col">
           <div class="precio" data-precio="1">US$ 9,99</div>
           <div class="al-mes" id="al-mes">Sale a US$ 0,83 al mes</div>
         </div>
       </div>
+      <div class="detalle mi-cuenta" id="mi-cuenta">Inicia sesión y se activa solo.</div>
     </label>
+
+    <p class="chico oculto" id="entrar" style="font-size:14px;margin:-4px 0 14px">¿Ya tienes cuenta? <a href="/?entrar=comprar">Inicia sesión</a> antes de pagar.</p>
 
     <label class="plan" id="plan-regalo">
       <div class="fila">
         <input type="radio" name="plan" value="regalo">
         <div>
           <div class="nombre">Para regalar o para la iglesia</div>
-          <div class="detalle">Varios códigos, uno por persona</div>
+          <div class="detalle">Un código por persona, para mandarlo</div>
         </div>
       </div>
       <div class="cantidad">
         <button type="button" id="menos" aria-label="Uno menos">−</button>
-        <output id="cantidad">2</output>
+        <output id="cantidad">1</output>
         <button type="button" id="mas" aria-label="Uno más">+</button>
-        <span class="subtotal" id="subtotal">US$ 19,98</span>
+        <span class="subtotal" id="subtotal">US$ 9,99</span>
       </div>
     </label>
 
@@ -64,10 +66,10 @@
     <hr>
     <div class="bolivia" id="linea-bolivia">
       <b>¿En Bolivia? Con QR, 40 Bs el año.</b>
-      <a class="borde" href="https://wa.me/18046212595" target="_blank" rel="noopener">Escríbenos</a>
+      <a class="borde" href="https://wa.me/18046212595?text=Hola%2C%20quiero%201%20a%C3%B1o%20del%20Himnario%20Verde.%20Estoy%20en%20Bolivia." target="_blank" rel="noopener">Escríbenos</a>
     </div>
     <hr>
-    <p class="condiciones">Es un producto digital. Cada código da 1 año de acceso a todos los himnos en la app Himnario Verde, desde el día en que se activa. Si ya tienes un año, el código suma otro. Si tienes un problema con tu código, escríbenos y lo resolvemos. Reembolso dentro de 14 días si el código no se activó. <a href="/comprar/terminos/">Condiciones de compra</a>.</p>
+    <p class="condiciones">Es un producto digital. Cada compra da 1 año de acceso a todos los himnos en la app Himnario Verde, desde el día en que se activa. Si ya tienes un año, se suma otro. No se cobra de nuevo. Si tienes un problema, escríbenos y lo resolvemos. Si no te sirve, te devolvemos el dinero dentro de los 14 días de tu compra. <a href="/comprar/terminos/">Condiciones de compra</a>.</p>
   </main>
   <footer>
     Producciones Diosmanta Yachaykuna ·
@@ -75,9 +77,10 @@
     <a href="/comprar/terminos/">Condiciones</a> ·
     <a href="/privacidad/">Privacidad</a>
   </footer>
+  <script src="/comprar/cuenta.js"></script>
   <script>
   (function () {
-    var precio = 999, maximo = 50, cantidad = 2, ocupado = false;
+    var precio = 999, maximo = 50, cantidad = 1, ocupado = false;
     var $ = function (id) { return document.getElementById(id); };
     function dinero(c) { return 'US$ ' + (c / 100).toFixed(2).replace('.', ','); }
     function plan() { return document.querySelector('input[name=plan]:checked').value; }
@@ -90,12 +93,12 @@
       $('al-mes').textContent = 'Sale a ' + dinero(Math.round(precio / 12)) + ' al mes';
       $('subtotal').textContent = dinero(precio * cantidad);
       $('total').textContent = dinero(precio * cuantos());
-      $('menos').disabled = cantidad <= 2;
+      $('menos').disabled = cantidad <= 1;
       $('mas').disabled = cantidad >= maximo;
     }
     function elegirRegalo() { document.querySelector('input[value=regalo]').checked = true; }
     document.querySelectorAll('input[name=plan]').forEach(function (r) { r.addEventListener('change', pintar); });
-    $('menos').addEventListener('click', function (e) { e.preventDefault(); elegirRegalo(); cantidad = Math.max(2, cantidad - 1); pintar(); });
+    $('menos').addEventListener('click', function (e) { e.preventDefault(); elegirRegalo(); cantidad = Math.max(1, cantidad - 1); pintar(); });
     $('mas').addEventListener('click', function (e) { e.preventDefault(); elegirRegalo(); cantidad = Math.min(maximo, cantidad + 1); pintar(); });
 
     function pagar(con, boton) {
@@ -105,10 +108,16 @@
       var antes = boton.textContent;
       boton.textContent = 'Abriendo…';
       $('pagar-tarjeta').disabled = $('pagar-paypal').disabled = true;
-      fetch('/api/pagos/' + con, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ cantidad: cuantos() })
+      var pedido = { cantidad: cuantos(), para: plan() };
+      window.hvCuenta.then(function (c) {
+        return c && pedido.para === 'mi' ? c.permiso() : null;
+      }).then(function (permiso) {
+        if (permiso) pedido.idToken = permiso;
+        return fetch('/api/pagos/' + con, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(pedido)
+        });
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (d && d.url) { location.href = d.url; return; }
         throw new Error(d && d.error);
@@ -121,6 +130,11 @@
     }
     $('pagar-tarjeta').addEventListener('click', function () { pagar('stripe', this); });
     $('pagar-paypal').addEventListener('click', function () { pagar('paypal', this); });
+    // Con sesión abierta, el año se activa solo en esa cuenta.
+    window.hvCuenta.then(function (c) {
+      if (c) $('mi-cuenta').textContent = 'Se activa solo en tu cuenta: ' + c.correo;
+      else $('entrar').classList.remove('oculto');
+    });
     // Si la persona vuelve con el botón Atrás, los botones deben funcionar.
     window.addEventListener('pageshow', function () {
       ocupado = false;

@@ -1,11 +1,15 @@
 import { ErrorPago, conGuiones, json, manejar, sitio } from '../../_lib/comun.js';
 import { correoConfigurado } from '../../_lib/correo.js';
-import { buscarPago, idPago } from '../../_lib/firestore.js';
+import { uidDeToken } from '../../_lib/cuenta.js';
+import { activarPago, buscarPago, idPago } from '../../_lib/firestore.js';
 import { leerSesion, pagoDeSesion } from '../../_lib/stripe.js';
 import { cobrarOrden, pagoDeOrden } from '../../_lib/paypal.js';
 import { entregar } from '../../_lib/entregar.js';
 
-// POST /api/pagos/codigos { pago: 'stripe'|'paypal', id } → los códigos de ese pago.
+// POST /api/pagos/codigos { pago: 'stripe'|'paypal', id, idToken?, activar? }
+// → los códigos de ese pago, o { activado, mia, hasta } si el año ya quedó en
+// una cuenta. Con activar: true (la persona pagó y después inició sesión) usa el
+// código de ese pago en su cuenta.
 // La página "Listo" llama aquí. Con PayPal, aquí es donde se cobra.
 // Es POST (no GET) para que el guardado sin internet de la app web nunca lo guarde.
 export const onRequestPost = manejar(async ({ request, env, waitUntil }) => {
@@ -20,15 +24,28 @@ export const onRequestPost = manejar(async ({ request, env, waitUntil }) => {
     throw new ErrorPago('Pago no encontrado', 404);
   }
 
-  const responder = (codigos) =>
-    json({
+  const uid = pedido.idToken ? await uidDeToken(env, pedido.idToken) : null;
+
+  const responder = async (r) => {
+    let fin = r;
+    if (pedido.activar === true && uid && r.paraMi && !r.activadoPor) {
+      const a = await activarPago(env, clave, uid);
+      if (a.estado === 'activado') fin = { ...r, ...a };
+    }
+    if (fin.activadoPor) {
+      // El código ya está usado: no se muestra, para que nadie lo intente.
+      return json({ listo: true, activado: true, mia: fin.activadoPor === uid, hasta: fin.hasta });
+    }
+    return json({
       listo: true,
-      codigos: codigos.map(conGuiones),
+      codigos: fin.codigos.map(conGuiones),
+      paraMi: Boolean(fin.paraMi),
       correo: correoConfigurado(env),
     });
+  };
 
   const previo = await buscarPago(env, clave);
-  if (previo) return responder(previo.codigos);
+  if (previo) return responder(previo);
 
   let datos;
   if (pago === 'stripe') {
