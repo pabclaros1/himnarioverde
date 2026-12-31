@@ -1,5 +1,5 @@
 // Guarda la aplicación en el teléfono para volver a abrirla sin internet.
-const CACHE = 'himnario-verde-prueba-5';
+const CACHE = 'himnario-verde-prueba-6';
 
 const PRECACHE = [
   './',
@@ -23,6 +23,8 @@ const PRECACHE = [
   './assets/FontManifest.json',
   './assets/fonts/MaterialIcons-Regular.otf',
   './assets/assets/content/hymns.json',
+  './assets/assets/content/audio_catalog.json',
+  './assets/assets/content/letra_tiempos.json',
   './assets/assets/content/tonos_himnario_verde.csv',
   './assets/assets/config/himnos_ocultos.txt',
 ];
