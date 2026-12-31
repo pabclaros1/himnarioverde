@@ -1,5 +1,5 @@
 // Guarda la aplicación en el teléfono para volver a abrirla sin internet.
-const CACHE = 'himnario-verde-prueba-6';
+const CACHE = 'himnario-verde-prueba-7';
 
 const PRECACHE = [
   './',
