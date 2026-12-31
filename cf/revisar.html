@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Revisar la llave</title>
+<body style="font-family:-apple-system,system-ui,sans-serif;background:#f6fbf3;color:#14301c;padding:40px 24px;font-size:18px"><h1 style="font-size:24px">Revisar la llave</h1><p id="r">Revisando…</p>
+<script>
+(async () => {
+  const r = document.getElementById('r');
+  const suena = (u) => new Promise((ok) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => ok(true); a.onerror = () => ok(false); a.src = u; setTimeout(() => ok(false), 15000); });
+  try {
+    const p = await fetch('/api/audio/enlace', { method: 'POST', body: JSON.stringify({ archivo: 'es/001.m4a' }) });
+    if (!p.ok) { r.textContent = 'La función contestó ' + p.status + '.'; return; }
+    const u = (await p.json()).enlaces['es/001.m4a'];
+    if (!u.includes('X-Amz-Signature')) { r.textContent = 'Falta la llave: todavía sale la dirección normal.'; return; }
+    const bien = await suena(u);
+    const cambiado = await suena(u.replace('es/001', 'es/002'));
+    r.textContent = bien ? (cambiado ? 'Abre, pero también abre otro himno: hay que revisar.' : 'La llave funciona: el himno 1 abre, y cambiar el enlace para otro himno no sirve.') : 'La llave está puesta, pero no abre el audio: hay que revisar los tres valores.';
+  } catch (e) { r.textContent = 'No se pudo revisar: ' + e.message; }
+})();
+</script></body></html>
