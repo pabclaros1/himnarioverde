@@ -23,6 +23,14 @@ export const onRequestGet = async ({ env }) => {
     llave_id: forma(env.AUDIO_R2_LLAVE_ID, 32),
     llave_secreta: forma(env.AUDIO_R2_LLAVE_SECRETA, 64),
   };
+  // Nombres casi iguales (espacios, minúsculas, una letra de más). No los muestra.
+  const solo = (t) => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const claves = Object.keys(env).filter((k) => typeof env[k] === 'string' && !k.startsWith('CF_'));
+  s.valores_en_esta_pagina = claves.length;
+  s.nombre_mal_escrito = ['AUDIO_R2_CUENTA', 'AUDIO_R2_LLAVE_ID', 'AUDIO_R2_LLAVE_SECRETA'].filter(
+    (n) => env[n] === undefined && claves.some((k) => solo(k) === solo(n)),
+  );
+  s.empiezan_con_audio = claves.filter((k) => solo(k).startsWith('AUDIO')).length;
   try {
     const u = (await enlaces(env, ['es/001.m4a'], ahora))['es/001.m4a'];
     s.con_firma = u.includes('X-Amz-Signature');
