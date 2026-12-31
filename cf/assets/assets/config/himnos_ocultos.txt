@@ -1,4 +1,0 @@
-# Himnos que la aplicación no muestra.
-# Escriba un número por línea y vuelva a compilar.
-# Para mostrar un himno otra vez, borre su número o ponga # al inicio.
-# Las líneas que empiezan con # son comentarios.
