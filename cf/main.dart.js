@@ -26051,7 +26051,7 @@ var $async$afX=A.i(function(b,c){if(b===1){p.push(c)
 s=q}for(;;)switch(s){case 0:m=a.V(t.Pu).f
 q=3
 s=6
-return A.e(A.CH(A.dC("https://himnarioverde.com/comprar/",0,null),B.vC,"_self"),$async$afX)
+return A.e(A.CH(A.dC("/comprar/",0,null),B.vC,"_self"),$async$afX)
 case 6:o=c
 if(!o)m.i6(B.Mj)
 q=1
