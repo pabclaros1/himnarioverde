@@ -170,8 +170,14 @@ export async function revisarCuenta(env, idToken, telefono, ahora, fetcher = fet
   const uid = await uidDeToken(env, idToken, fetcher, ahora);
   if (!uid) throw new ErrorPago('Inicia sesión para escuchar este himno.', 401);
   const doc = await leer(env, fetcher, `users/${uid}`);
-  const hasta = doc ? accesoHasta(doc, telefono) : 0;
-  if (hasta <= ahora) throw new ErrorPago('Este himno no está abierto en tu cuenta.', 403);
+  let hasta = doc ? accesoHasta(doc, telefono) : 0;
+  if (hasta <= ahora) {
+    // El administrador los oye todos: desde el panel marca los tiempos.
+    if (telefono || !(await leer(env, fetcher, `admins/${uid}`))) {
+      throw new ErrorPago('Este himno no está abierto en tu cuenta.', 403);
+    }
+    hasta = ahora + DURA_PASE;
+  }
   if (!env.AUDIO_R2_LLAVE_SECRETA) return undefined;
   return nuevoPase(env, Math.floor(Math.min(hasta, ahora + DURA_PASE)), telefono);
 }
