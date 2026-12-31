@@ -129,3 +129,10 @@ export async function marcarCorreoEnviado(env, proveedor, orden, fetcher = fetch
   );
   if (!r.ok) console.error('pagos: no se marcó el correo', r.status, await r.text());
 }
+
+export async function leer(env, fetcher, ruta) {
+  const r = await pedir(env, fetcher, `${raiz(env)}/${ruta}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`Firestore lectura ${r.status}: ${await r.text()}`);
+  return r.json();
+}
