@@ -11,7 +11,9 @@
     if (!u.includes('X-Amz-Signature')) { r.textContent = 'Falta la llave: todavía sale la dirección normal.'; return; }
     const bien = await suena(u);
     const cambiado = await suena(u.replace('es/001', 'es/002'));
-    r.textContent = bien ? (cambiado ? 'Abre, pero también abre otro himno: hay que revisar.' : 'La llave funciona: el himno 1 abre, y cambiar el enlace para otro himno no sirve.') : 'La llave está puesta, pero no abre el audio: hay que revisar los tres valores.';
+    const cerrado = (await fetch('/api/audio/enlace', { method: 'POST', body: JSON.stringify({ archivo: 'es/041.m4a' }) })).status;
+    if (cerrado === 200) { r.textContent = 'El himno 41 sale sin cuenta: hay que revisar.'; return; }
+    r.textContent = bien ? (cambiado ? 'Abre, pero también abre otro himno: hay que revisar.' : 'La llave funciona: el himno 1 abre, y cambiar el enlace para otro himno no sirve. El himno 41 sin cuenta no se entrega (' + cerrado + ').') : 'La llave está puesta, pero no abre el audio: hay que revisar los tres valores.';
   } catch (e) { r.textContent = 'No se pudo revisar: ' + e.message; }
 })();
 </script></body></html>

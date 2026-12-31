@@ -3,7 +3,6 @@ import {
   DURA,
   HIMNOS_LIBRES,
   archivoDe,
-  cerrado,
   enlaces,
   hayAudio,
   numeroDe,
@@ -38,7 +37,7 @@ export const onRequestPost = manejar(async ({ request, env }) => {
   }
 
   let pase;
-  if (numero > HIMNOS_LIBRES && cerrado(env)) {
+  if (numero > HIMNOS_LIBRES) {
     const telefono = typeof pedido.telefono === 'string' ? pedido.telefono.slice(0, 200) : '';
     if (!(await paseValido(env, pedido.pase, telefono, ahora))) {
       pase = await revisarCuenta(env, pedido.idToken, telefono, ahora);

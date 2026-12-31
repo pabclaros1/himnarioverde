@@ -39,6 +39,10 @@ export const onRequestGet = async ({ env }) => {
       s.otro_himno = await abre(u.replace('es/001', 'es/002'));
       s.sin_firma = await abre(u.split('?')[0]);
       s.vencido = await abre((await enlaces(env, ['es/001.m4a'], ahora - 5 * 3600))['es/001.m4a']);
+      // La red de seguridad, con la llave cambiada a propósito.
+      const mala = { ...env, AUDIO_R2_LLAVE_SECRETA: '0'.repeat(64) };
+      const p = (await enlaces(mala, ['es/001.m4a'], ahora))['es/001.m4a'];
+      s.con_llave_mala = p.includes('X-Amz') ? 'enlace firmado' : `dirección normal ${await abre(p)}`;
     }
   } catch (e) {
     s.error = e.name;

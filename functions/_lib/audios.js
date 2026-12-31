@@ -82,9 +82,34 @@ export async function firmador({ id, secreto, region = 'auto', ahora, dura }) {
 export const cerrado = (env) =>
   Boolean(env.AUDIO_R2_CUENTA && env.AUDIO_R2_LLAVE_ID && env.AUDIO_R2_LLAVE_SECRETA);
 
+// ---- La red de seguridad ------------------------------------------------------
+// Antes de dar enlaces firmados se prueba uno con el depósito. Si rechaza la
+// llave, se da la dirección pública, que deja de servir sola el día que se
+// apague ese dominio. El permiso de los himnos 41+ se revisa antes, siempre.
+let revision = null;
+export const olvidarRevision = () => { revision = null; };
+
+async function llaveSirve(env, direccion, ahora) {
+  const huella = [env.AUDIO_R2_CUENTA, env.AUDIO_R2_LLAVE_ID, env.AUDIO_R2_LLAVE_SECRETA].join('|');
+  if (revision?.huella === huella && ahora < revision.hasta) return revision.sirve;
+  let sirve = true;
+  try {
+    const r = await fetch(direccion, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(3000) });
+    await r.body?.cancel();
+    // Un tropiezo del depósito (5xx, 429) no es culpa de la llave.
+    sirve = r.ok || r.status >= 500 || r.status === 429;
+    if (!sirve) console.error(`La llave de los audios no sirve: ${r.status}`);
+  } catch {
+    // Sin respuesta: se sigue con los enlaces firmados.
+  }
+  revision = { huella, sirve, hasta: ahora + (sirve ? 600 : 60) };
+  return sirve;
+}
+
 // { 'qu/001.m4a': 'https://…', … }
 export async function enlaces(env, archivos, ahora) {
-  if (!cerrado(env)) return Object.fromEntries(archivos.map((a) => [a, `${DIRECCION_PUBLICA}/${a}`]));
+  const publicos = () => Object.fromEntries(archivos.map((a) => [a, `${DIRECCION_PUBLICA}/${a}`]));
+  if (!cerrado(env)) return publicos();
   // AUDIO_R2_DIRECCION solo se usa en las pruebas.
   const base = env.AUDIO_R2_DIRECCION || `https://${env.AUDIO_R2_CUENTA}.r2.cloudflarestorage.com`;
   const firmar = await firmador({
@@ -93,6 +118,7 @@ export async function enlaces(env, archivos, ahora) {
     ahora,
     dura: DURA,
   });
+  if (!(await llaveSirve(env, await firmar(`${base}/${DEPOSITO}/${archivoDe(1, 'es')}`), ahora))) return publicos();
   const pares = await Promise.all(archivos.map(async (a) => [a, await firmar(`${base}/${DEPOSITO}/${a}`)]));
   return Object.fromEntries(pares);
 }
@@ -129,6 +155,8 @@ export async function nuevoPase(env, vence, telefono) {
 }
 
 export async function paseValido(env, pase, telefono, ahora) {
+  // Sin la llave cualquiera podría armar un pase.
+  if (!env.AUDIO_R2_LLAVE_SECRETA) return false;
   const m = typeof pase === 'string' ? /^(\d{10})\.([0-9a-f]{64})$/.exec(pase) : null;
   if (!m || Number(m[1]) <= ahora) return false;
   const bien = await firmaPase(env, m[1], telefono);
@@ -144,6 +172,7 @@ export async function revisarCuenta(env, idToken, telefono, ahora, fetcher = fet
   const doc = await leer(env, fetcher, `users/${uid}`);
   const hasta = doc ? accesoHasta(doc, telefono) : 0;
   if (hasta <= ahora) throw new ErrorPago('Este himno no está abierto en tu cuenta.', 403);
+  if (!env.AUDIO_R2_LLAVE_SECRETA) return undefined;
   return nuevoPase(env, Math.floor(Math.min(hasta, ahora + DURA_PASE)), telefono);
 }
 
