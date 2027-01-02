@@ -37,6 +37,13 @@
       -webkit-text-size-adjust: 100%;
     }
   </style>
+  <!-- La letra no se imprime ni se guarda como PDF: la hoja sale en blanco. -->
+  <style id="sin-imprimir">
+    @media print {
+      html { background: none !important; }
+      body { display: none !important; }
+    }
+  </style>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
