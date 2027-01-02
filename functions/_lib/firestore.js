@@ -18,7 +18,7 @@ export function idPago(proveedor, orden) {
   return id;
 }
 
-function raiz(env) {
+export function raiz(env) {
   const p = cuentaDeServicio(env).project_id;
   return `projects/${p}/databases/(default)/documents`;
 }
@@ -137,7 +137,8 @@ function esConflicto(status, texto) {
   return status === 409 || /ALREADY_EXISTS|FAILED_PRECONDITION|ABORTED/.test(texto);
 }
 
-async function guardar(env, fetcher, cuerpo) {
+// Varias escrituras juntas: o todas, o ninguna. Falso si algo cambió antes.
+export async function guardar(env, fetcher, cuerpo) {
   const r = await pedir(env, fetcher, `${raiz(env)}:commit`, { method: 'POST', body: JSON.stringify(cuerpo) });
   if (r.ok) return true;
   const texto = await r.text();
