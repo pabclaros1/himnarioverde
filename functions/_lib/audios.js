@@ -124,9 +124,9 @@ export async function enlaces(env, archivos, ahora) {
 }
 
 // ---- El permiso para los himnos después del 40 --------------------------------
-const DIA = 24 * 60 * 60;
+export const DIA = 24 * 60 * 60;
 
-const segundos = (doc, campo) => {
+export const segundos = (doc, campo) => {
   const t = Date.parse(doc.fields?.[campo]?.timestampValue || '');
   return Number.isFinite(t) ? t / 1000 : null;
 };

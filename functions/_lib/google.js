@@ -14,7 +14,7 @@ function texto64(obj) {
   return base64url(new TextEncoder().encode(JSON.stringify(obj)));
 }
 
-function pemABytes(pem) {
+export function pemABytes(pem) {
   const limpio = pem
     .replace(/-----BEGIN PRIVATE KEY-----/, '')
     .replace(/-----END PRIVATE KEY-----/, '')
